@@ -46,6 +46,15 @@ private struct TemperatureSection: View {
     let entity: HAEntity
     @EnvironmentObject var client: HAClient
     @State private var busy = false
+    @State private var mode = ""
+
+    private var availableModes: [String] {
+        (entity.attributes["hvac_modes"]?.array ?? []).compactMap { $0.stringValue }
+    }
+
+    private var currentMode: String {
+        entity.attributes["hvac_mode"]?.stringValue ?? ""
+    }
 
     private func fmt(_ v: Double) -> String {
         v.formatted(.number.precision(.fractionLength(1))) + "°"
@@ -76,6 +85,38 @@ private struct TemperatureSection: View {
                 }
                 .disabled(busy || entity.targetTemperature == nil)
             }
+        }
+
+        if !availableModes.isEmpty {
+            Section("Mode") {
+                Picker("Mode", selection: $mode) {
+                    ForEach(availableModes, id: \.self) { m in
+                        Text(m.capitalized).tag(m)
+                    }
+                }
+                .pickerStyle(.menu)
+                .disabled(busy)
+                .onChange(of: mode) { _, newValue in
+                    guard !newValue.isEmpty, newValue != currentMode else { return }
+                    setMode(newValue)
+                }
+                .onChange(of: currentMode) { _, newValue in
+                    if !newValue.isEmpty, newValue != mode { mode = newValue }
+                }
+            }
+        }
+    }
+
+    private func setMode(_ newValue: String) {
+        busy = true
+        Task {
+            try? await client.callService(
+                domain: entity.domain,
+                service: "set_hvac_mode",
+                entityId: entity.entityId,
+                extra: ["hvac_mode": .string(newValue)]
+            )
+            busy = false
         }
     }
 
