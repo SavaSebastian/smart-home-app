@@ -3,8 +3,11 @@ services:
     image: ghcr.io/home-assistant/home-assistant:stable
     container_name: homeassistant
     restart: unless-stopped
-    # host networking: needed for mDNS/discovery (HomeKit, integrations that scan the LAN)
-    network_mode: host
+    # Port mapping works everywhere (Windows Docker Desktop, Linux, Pi).
+    # On a Linux box you may prefer host networking for mDNS/discovery:
+    #   network_mode: host   (and drop the ports: block)
+    ports:
+      - "8123:8123"
     volumes:
       - ./config:/config
       - /etc/localtime:/etc/localtime:ro

@@ -13,6 +13,26 @@ docker compose up -d
 First run takes a few minutes (onboarding wizard at
 `http://<box-ip>:8123` — `homeassistant.local:8123` if mDNS works on your LAN).
 
+## Windows trial (Docker Desktop)
+
+- Installer lives at `E:\Tools\Docker\DockerDesktopInstaller.exe`
+- **WSL2 is required** — the Docker installer detects this and prompts to
+  install it; a reboot may follow. That's normal, once.
+- After Docker Desktop is up (accept the service terms on first launch):
+  `docker compose up -d` from this folder
+- This PC's LAN address: **http://192.168.68.56:8123** (re-check with
+  `Get-NetIPAddress` if it changes — it's DHCP)
+- One-time firewall rule (admin PowerShell) so phones on the LAN can reach
+  the published port:
+
+  ```powershell
+  New-NetFirewallRule -DisplayName 'Home Assistant' -Direction Inbound `
+    -Protocol TCP -LocalPort 8123 -Action Allow
+  ```
+
+- Compose uses port mapping (works on Docker Desktop). On a Linux/Pi box,
+  switch to `network_mode: host` for mDNS discovery.
+
 ## One-time setup
 
 1. **Onboarding** — create the HA user (this is the *hub* account, separate
