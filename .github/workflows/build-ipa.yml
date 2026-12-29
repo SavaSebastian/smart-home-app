@@ -1,0 +1,58 @@
+name: Build unsigned IPA
+
+# macOS runners bill at 10x on GitHub Actions.
+# - PRIVATE repo: 2,000 free min/month ÷ 10 = ~200 macOS minutes (~6-8 builds).
+# - PUBLIC repo:  macOS minutes are unmetered = unlimited builds.
+# If you outgrow the private-repo budget, make the repo public (the app
+# itself stays private on the phones; only the source becomes visible).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'SmartHome/**'
+      - 'project.yml'
+      - '.github/workflows/build-ipa.yml'
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned, no simulator)
+        run: |
+          xcodebuild \
+            -project SmartHome.xcodeproj \
+            -scheme SmartHome \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_IDENTITY='-' \
+            -derivedDataPath build \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p payload
+          cp -r build/Build/Products/Release-iphoneos/SmartHome.app payload/
+          (cd payload && zip -qry ../SmartHome-unsigned.ipa SmartHome.app)
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartHome-unsigned
+          path: SmartHome-unsigned.ipa
+          if-no-files-found: error

@@ -1,0 +1,21 @@
+# Xcode / XcodeGen (project is regenerated from project.yml in CI)
+*.xcodeproj
+!project.yml
+build/
+DerivedData/
+Derived/
+*.xcworkspace
+xcuserdata/
+*.xcresult
+
+# macOS
+.DS_Store
+
+# Sideloaded artifacts
+*.ipa
+*.mobileprovision
+*.p12
+
+# Misc
+ha/config/
+!ha/README.md
