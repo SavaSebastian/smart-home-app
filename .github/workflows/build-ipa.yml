@@ -46,9 +46,10 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          mkdir -p payload
-          cp -r build/Build/Products/Release-iphoneos/SmartHome.app payload/
-          (cd payload && zip -qry ../SmartHome-unsigned.ipa SmartHome.app)
+          # iOS convention: the IPA zip must contain a Payload/ directory
+          mkdir -p payload/Payload
+          cp -r build/Build/Products/Release-iphoneos/SmartHome.app payload/Payload/
+          (cd payload/Payload && zip -qry ../../SmartHome-unsigned.ipa SmartHome.app)
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
