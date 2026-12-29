@@ -17,7 +17,7 @@ struct EntityDetailView: View {
             }
 
             switch group {
-            case .climate, .waterHeater, .waterHeaterLegacy:
+            case .climate, .waterHeater:
                 TemperatureSection(entity: entity)
             case .vacuum:
                 VacuumSection(entity: entity)

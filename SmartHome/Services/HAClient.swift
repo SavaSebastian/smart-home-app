@@ -26,14 +26,11 @@ final class HAClient: ObservableObject {
         if !base.hasPrefix("http://"), !base.hasPrefix("https://") {
             base = "http://" + base
         }
-        guard var url = URL(string: base) else {
+        // Normalize on the raw string — URL.path is read-only
+        while base.hasSuffix("/") { base.removeLast() }
+        guard let url = URL(string: base) else {
             return .failure(ClientError.badURL)
         }
-        if url.path.isEmpty || url.path == "/" {
-            url.path = ""
-        }
-        // strip trailing slash
-        while url.path.hasSuffix("/") { url.path.removeLast() }
 
         let (ok, error) = await ping(base: url, token: token)
         if ok {

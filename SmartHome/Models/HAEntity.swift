@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Loose JSON value (Home Assistant attributes are heterogeneous)
 
-enum JSONValue: Decodable, Hashable {
+enum JSONValue: Decodable, Encodable, Hashable {
     case string(String)
     case int(Int)
     case double(Double)
@@ -64,6 +64,21 @@ enum JSONValue: Decodable, Hashable {
     }
 }
 
+extension JSONValue: Encodable {
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .string(let v): try container.encode(v)
+        case .int(let v): try container.encode(v)
+        case .double(let v): try container.encode(v)
+        case .bool(let v): try container.encode(v)
+        case .array(let v): try container.encode(v)
+        case .object(let v): try container.encode(v)
+        case .null: try container.encodeNil()
+        }
+    }
+}
+
 // MARK: - Entity
 
 struct HAEntity: Decodable, Identifiable, Hashable {
@@ -101,7 +116,6 @@ enum DomainGroup: String, CaseIterable, Identifiable {
     case waterHeater = "water_heater"
     case vacuum = "vacuum"
     case washer = "washer"
-    case waterHeaterLegacy = "water_heater"
     case other = "other"
 
     var id: String { rawValue }
@@ -109,7 +123,7 @@ enum DomainGroup: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .climate: return "Heating & Climate"
-        case .waterHeater, .waterHeaterLegacy: return "Water Heating"
+        case .waterHeater: return "Water Heating"
         case .vacuum: return "Vacuums"
         case .washer: return "Washing Machines"
         case .other: return "Other"
