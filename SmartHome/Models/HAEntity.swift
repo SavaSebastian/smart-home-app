@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Loose JSON value (Home Assistant attributes are heterogeneous)
 
-enum JSONValue: Decodable, Encodable, Hashable {
+enum JSONValue: Decodable, Hashable {
     case string(String)
     case int(Int)
     case double(Double)
